@@ -1,10 +1,10 @@
 Users and information about users (password, Email, whatever) are usually stored in a database, like MySQL or SQLite. goauth Provides you with a general interface for dealing with users and a simple database scheme that you can use or adjust to your own needs.
  
 
- 1. [Short Example](#ShortExample)
- 2.  [Supported Databases](#Supported-Databases)
- 3. [The Default User Scheme](#The-Default-User-Scheme) 
- 4. [Password Encryption](#Password-Encryption) 
+ 1. [Short Example](#short-example)
+ 2. [Supported Databases](#supported-databases)
+ 3. [The Default User Scheme](#the-default-user-scheme) 
+ 4. [Password Encryption](#password-encryption) 
 
 ## Short Example
 ```go
