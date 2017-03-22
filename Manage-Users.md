@@ -1,1 +1,70 @@
-Bla
+Users and information about users (password, Email, whatever) are usually stored in a database, like MySQL or SQLite. goauth Provides you with a general interface for dealing with users and a simple database scheme that you can use or adjust to your own needs.
+
+## Short Example
+```go
+db, openErr := sql.Open("sqlite3", "./foo.db")
+if openErr != nil {
+		log.Fatal(openErr)
+}
+handler := goauth.NewSQLite3UserHandler(db, nil)
+// initialize the database
+initErr := h.Init()
+if initErr != nil {
+	log.Fatal("Error creating table: ", initErr)
+}
+_, insertErr := h.Insert("username", "Firstname", "Lastname", "example@example.org", []byte("user password"))
+if insertErr != nil {
+	log.Fatal("Can't create user: ", insertErr)
+}
+id, checkErr := h.Validate("username", []byte("password to check"))
+if checkErr != nil {
+	log.Fatal("Error checking password: ", checkErr)
+}
+if id == goauth.NoUserID {
+	fmt.Println("Login successfull, user has id", id)
+} else {
+	fmt.Println("Login failed")
+}
+```
+
+This example shows you the basic features to create a database, add a user and validate a user password. We will now explain some of the code details:
+First we initialize a handler to handle our user management. There is a general interface for all such handlers called [User Handler](https://godoc.org/github.com/FabianWe/goauth#UserHandler). It defines three methods:
+
+ - Init initialize the storage. Call this time every time when you start your application, all implementations should take care that multiple calls don't produce an error, for example with `CREATE TABLE IF NOT EXISTS` in SQL.
+ - Insert: Insert a new user, you can see the arguments above. This method returns `NoUserID` and an error `err != nil` if any error occurred. If the insert took place it always returns an error `err == nil`. However it can return nil as an error and `NoUserID`, in this case the database doesn't support an immediate lookup for the newly inserted id (sqlite3 and MySQL seem to support this though). Note that an error is already raised if the username is already in use (must be unique).
+ - Validate(username, pwToCheck): Returns the userid and an error. If `err != nil` you should always consider the lookup as a failure. You can, if you want, first check if the error was that there is no user with that name by checking if `err == ErrUserNotFound`. Otherwise something else was wrong. The userid is either the valid id stored in the database or `NoUserID` if the passwords didn't match.
+
+## Supported Databases
+Currently supported are [MySQL](https://github.com/go-sql-driver/mysql) and [sqlite3](https://github.com/mattn/go-sqlite3). Postgress should be easy though. To use MySQL instead of sqlite3 in the above example simply change the following lines:
+```go
+db, openErr := sql.Open("mysql", "<YourConnectionInformation>")
+[...]
+handler := NewMySQLUserHandler(db, nil)
+```
+
+## The Default User Scheme
+The default scheme created by the Init function looks like this in SQL syntax:
+```sql
+CREATE TABLE IF NOT EXISTS users (
+	id SERIAL,
+	username VARCHAR(150) NOT NULL,
+	first_name VARCHAR(30) NOT NULL,
+	last_name VARCHAR(30) NOT NULL,
+	email VARCHAR(254),
+	password CHAR(<YOURPASSWORDLENGTH>),
+	is_active BOOL,
+	last_login DATETIME,
+	PRIMARY KEY(id),
+	UNIQUE(username)
+);
+```
+If you want to use your own scheme and not this one simply create your own instance of [SQLUserQueries](https://godoc.org/github.com/FabianWe/goauth#SQLUserQueries). You could create your own query type by simply initializing it to the MySQLQueries ([MySQLUserQueries](https://godoc.org/github.com/FabianWe/goauth#MySQLUserQueries)) and then setting the `InitQuery` to whatever your default is. The sqlite implementation actually does this because all the other operations look the same, so you could look at the code for an example.
+
+It's just important that you leave username and password as they are, they're needed later. Of course you have to adapt the password length (see below). Also you can't use the `Insert` function any more because this one relies on the default scheme, you have to write your own. If you don't have that or want to use something that is not the username for identification you have to update the Validate function as well. In this case it's maybe the best to understand the existing code.
+
+If you follow this approach you have to call [NewSQLUserHandler](https://godoc.org/github.com/FabianWe/goauth#NewSQLUserHandler) with your new `MySQLQueries` instance. 
+
+The default implementation will create a new user with `is_active` set to `true`. And `last_login` to the current time, even if he/she didn't login yet. Store time values always in UTC and then convert it to the user timezone if required, you can simply use [CurrentTime](https://godoc.org/github.com/FabianWe/goauth#CurrentTime).
+
+## Password Encryption
+The second argument we used in our short example to create a new handler was `nil`. This implies that we want to use the default password encryption which is [bcrypt](https://godoc.org/golang.org/x/crypto/bcrypt) with a cost factor of 10. You could also use your own encryption algorithm (though bcrypt should be very good). Just implement your own [PasswordHandler](https://godoc.org/github.com/FabianWe/goauth#PasswordHandler). You can also use bcrypt with a different cost factor, just create one with [NewBcryptHandler](https://godoc.org/github.com/FabianWe/goauth#NewBcryptHandler). The bcrypt function supports cost values between 4 and 31. The higher the better, but note that the computation time increases very much. 10 should be good.
