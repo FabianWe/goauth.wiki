@@ -41,11 +41,17 @@ First we initialize a handler to handle our user management. There is a general 
  - Validate(username, pwToCheck): Returns the userid and an error. If `err != nil` you should always consider the lookup as a failure. You can, if you want, first check if the error was that there is no user with that name by checking if `err == ErrUserNotFound`. Otherwise something else was wrong. The userid is either the valid id stored in the database or `NoUserID` if the passwords didn't match.
 
 ## Supported Databases
-Currently supported are [MySQL](https://github.com/go-sql-driver/mysql) and [sqlite3](https://github.com/mattn/go-sqlite3). But note that sqlite is really slow with this stuff, especially if you have multiple sessions! Postgress should be easy though. To use MySQL instead of sqlite3 in the above example simply change the following lines:
+Currently supported are [MySQL](https://github.com/go-sql-driver/mysql), [postgres](https://github.com/lib/pq) and [sqlite3](https://github.com/mattn/go-sqlite3). But note that sqlite is really slow with this stuff, especially if you have multiple sessions! To use MySQL instead of sqlite3 in the above example simply change the following lines:
 ```go
 db, openErr := sql.Open("mysql", "<YourConnectionInformation>")
 [...]
 handler := NewMySQLUserHandler(db, nil)
+```
+and to use postgres:
+```go
+db, openErr := sql.Open("postgres", "<YourConnectionInformationY")
+[...]
+handler := goauth.NewPostgresUserHandler(db, nil)
 ```
 
 ## The Default User Scheme
