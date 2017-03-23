@@ -10,7 +10,7 @@ db, openErr := sql.Open("postgres", "<YourConnectionInformation>")
 if openErr != nil {
 	log.Fatal(openErr)
 }
-c := goauth.NewPostgreSessionController(db, "", "bigint")
+c := goauth.NewPostgreSessionController(db, "", "")
 if initErr := c.Init(); initErr != nil {
 	log.Fatal(initErr)
 }
@@ -68,7 +68,7 @@ c.DeleteEntriesDaemon(time.Duration(24*time.Hour), nil, true)
 This will start a goroutine that clears the storage every day.
 The arguments are:
 
- 1. `sleep [time.Duration]`: The time after which the storage gets cleared again.
+ 1. `sleep time.Duration`: The time after which the storage gets cleared again.
  2. `ctx context.Context`: A [Context](https://golang.org/pkg/context/#Context). Set to nil if you don't want to use it. Otherwise the function will listen on the `ctx.Done` channel and end the method if a parent context gets cancelled. See example below.
  3. `reportErr bool`: If set to true any error reported while removing the keys gets logged to stderr.
 
@@ -82,3 +82,16 @@ time.Sleep(15 * time.Second)
 cancelFunc()
 ```
 We could have used a timout of course, but this is just an example to show you how you could stop this method.
+
+## Details on the Functions
+### CreateAuthSession
+A we've seen before this method returns `data, key, session, err`. Here a the causes that can produce an error:
+
+ 1. Something is wrong with your gorilla session store.
+ 2. Something is wrong with your random engine, i.e. we can't generate a suitable random key. If something like this happens something is really broken and you shouldn't continue.
+ 3. The underlying storage returned an error, for example an insert on your database failed.
+
+This method returns `nil, "", nil, err`  with `err != nil` if something is wrong (probably a `session != nil`, but this should simply be considered as a failure in any case).
+If everything was fine it returns nil as an error.
+
+## ValidateSession
