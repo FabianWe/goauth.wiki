@@ -1,6 +1,15 @@
 The goauth package you connectors to databases to store user sessions and invalidate them after a fixed amount of time. The implementation provides a default database scheme that you can alter and methods to directly communicate with [gorilla sessions](http://www.gorillatoolkit.org/pkg/sessions).
 Currently MySQL, postgres and sqlite3 are supported. But the use of sqlite3 may seem tempting, but it is really slow with storing unique key strings.
 
+Contents:
+
+ 1. [Short Example](#short-example)
+ 2. [Deleting Invalid Keys](#deleting-invalid-keys)
+ 3. [Details on the Functions](#details-on-the-functions)
+ 4. [The User Identification Type](#the-user-identification-type)
+ 5. [Changing the Database Name](#changing-the-database-name)
+ 6. [Further Modifications](#further-modifications) 
+
 ## Short Example
 Here is a very small example that shows you the basic usage. However, you should continue reading the docs because this is very important stuff.
 
@@ -95,3 +104,47 @@ This method returns `nil, "", nil, err`  with `err != nil` if something is wrong
 If everything was fine it returns nil as an error.
 
 ## ValidateSession
+This function is a bit more complex and you should make sure to understand it. As mentioned above the function returns `data, session, err`. 
+If everything is fine it returns `data` and `session != nil`. You can then consider the user to  be logged in.
+However there a certain errors you could choose to handle differently:
+
+ 1. If the session is not an auth-session, i.e. doesn't contain any information to authenticate a user it returns the error `ErrNotAuthSession`. This can simply imply that the user never logged in and an auth session was created or that an old session was removed from the storage because the user didn't log in for a long time.
+ 2. If the session is indeed an auth-session, i.e. stores a key but the key does not exist in the underlying storage (for example it got deleted because it became invalid) it returns the special error `ErrKeyNotFound`.
+ 3. If the session is an auth-session and the key still exists in the storage but is not valid any more it returns the special error `ErrInvalidKey`.
+ 4. In any case, if it returns an `err != nil` you should not consider the user logged in.
+
+For more details on how we check if a session is an auth-session see below.
+
+A small summary:
+
+ 1. If it returns a `*SessionKeyData != nil` everything is ok, you can get the user information from the SessionKeyData element. In this case the it should also be the case that `err != nil`.
+ 2. If it returns `nil` as for the `*SessionKeyData` something went wrong:
+	 1. Something was wrong with the store.
+	 2. `err == ErrNotAuthSession` no authentication information was found, so probably the user has to log in and create a new sessionn.
+	 3. `err == ErrKeyNotFound` auth information was provided, but the key was not found, so either someone tried a random key or the session of the user simply expired and was therefore deleted from storage.
+	 4. `err == ErrInvalidKey` the key was still found in the database but is not valid any more, so probably the user hast to login again.
+
+## auth-sessions
+goauth creates a new gorilla session to store the auth information. This defaults to `"user-auth"`, so you should never create a session with that name somewhere else! You can change this default name by setting the `SessionName` on your controller:
+```go
+c.SessionName = "foo"
+```
+Of course you should do that before you do anything else with that controller...
+
+Inside this session it stores the key in `session.Values["key"]`. So you could add more information to the session for example the username the session was created for:
+```go
+session.Values["username"] = "myuser"
+```
+Don't forget that all the sessions that are returned by the functions are not saved! So call `Save` yourself.
+## The User Identification Type
+As mentioned before user is identified by a unique key of type [UserKeyType](https://godoc.org/github.com/FabianWe/goauth#UserKeyType). Usually you identify a user by an unique integer in a database row. You could use usernames as well if you like. Simply pass the username of type `string` to `CreateAuthSession`. But in this case you have to change the database type in the user_sessions database (that's the default name for all user_sessions).
+The third argument we passed to `NewPostgreSessionController` and it stand for `userIDType`. By passing the empty string we want to use a default value, which in the case of postgres is `BIGINT NOT NULL`. If you want to use something else use whatever type you want to use.
+Note that we pass a value of type `interface{}` to the sql `Row.Scan` method. So you have to take care that the value we finally store in a `SessionKeyData` can be converted to a passing go type. Also we simply pass the `interface{}` directly to the sql `INSERT`.  So the best thing to do: Adjust your database type and try if everything works.
+There is a special case implemented in the [SQLSessionHandler](https://godoc.org/github.com/FabianWe/goauth#SQLSessionHandler) (a basic handler used for all kind of SQL based storages). It is called `ForceUIDuint` of type bool. If `true` value stored in the database is forced to be of type `uint64`. This is set to `false` by default, so if you wish to change that behaviour you should change the value. In this case you have to create a `SQLSessionHandler` by hand, set the value to true and then return a new controller. Otherwise the sql drivers will handle the integer types to be `int`. This should be fine, but if you want to force `uint64` you could do so. Just take a look at the code of `NewPostgreSessionController`.
+## Changing the Database Name
+The database table that stores the sessions is by default called `"user_sessions"`. You can change this name with the first parameter for `NewPostgreSessionController`. We always used `""` to use the default. Simply change that name and everything should work fine.
+## Further Modifications
+You can also change the database scheme or even more stuff. But this is far to much to document here, the above should be fine for 99% of the use cases. If you wish to do so here is a very short explanation. But you should certainly check the code for examples and the documentation for more details
+
+ 1. [SQLSessionTemplate](https://godoc.org/github.com/FabianWe/goauth#SQLSessionTemplate): Write your own implementation of this interface and you can still use the `SQLSessionHandler`.
+ 2. There may be some problems with `time.Time` objects in the database, there is a function `TimeFromScanType` that you should look at.
