@@ -14,13 +14,13 @@ Contents:
 ## Short Example
 Here is a very small example that shows you the basic usage. However, you should continue reading the docs because this is very important stuff.
 
-First you need an instance of a [SessionController](https://godoc.org/github.com/FabianWe/goauth#SessionController). This type is used to controle the sessions via functions. It requires a *handler* of type [SessionHandler](https://godoc.org/github.com/FabianWe/goauth#SessionHandler) that is used to handle the actual storage (could be anything, something in place or a database storage). There are some function that put the correct handler directly inside a new controller, like [NewPostgreSessionController](https://godoc.org/github.com/FabianWe/goauth#NewPostgreSessionController).
+First you need an instance of a [SessionController](https://godoc.org/github.com/FabianWe/goauth#SessionController). This type is used to controle the sessions via functions. It requires a *handler* of type [SessionHandler](https://godoc.org/github.com/FabianWe/goauth#SessionHandler) that is used to handle the actual storage (could be anything, something in place or a database storage). There are some function that put the correct handler directly inside a new controller, like [NewPostgresSessionController](https://godoc.org/github.com/FabianWe/goauth#NewPostgresSessionController).
 ```go
 db, openErr := sql.Open("postgres", "<YourConnectionInformation>")
 if openErr != nil {
 	log.Fatal(openErr)
 }
-c := goauth.NewPostgreSessionController(db, "", "")
+c := goauth.NewPostgresSessionController(db, "", "")
 if initErr := c.Init(); initErr != nil {
 	log.Fatal(initErr)
 }
@@ -139,11 +139,11 @@ session.Values["username"] = "myuser"
 Don't forget that all the sessions that are returned by the functions are not saved! So call `Save` yourself.
 ## The User Identification Type
 As mentioned before user is identified by a unique key of type [UserKeyType](https://godoc.org/github.com/FabianWe/goauth#UserKeyType). Usually you identify a user by an unique integer in a database row. You could use usernames as well if you like. Simply pass the username of type `string` to `CreateAuthSession`. But in this case you have to change the database type in the user_sessions database (that's the default name for all user_sessions).
-The third argument we passed to `NewPostgreSessionController` and it stand for `userIDType`. By passing the empty string we want to use a default value, which in the case of postgres is `BIGINT NOT NULL`. If you want to use something else use whatever type you want to use.
+The third argument we passed to `NewPostgresSessionController` and it stand for `userIDType`. By passing the empty string we want to use a default value, which in the case of postgres is `BIGINT NOT NULL`. If you want to use something else use whatever type you want to use.
 Note that we pass a value of type `interface{}` to the sql `Row.Scan` method. So you have to take care that the value we finally store in a `SessionKeyData` can be converted to a passing go type. Also we simply pass the `interface{}` directly to the sql `INSERT`.  So the best thing to do: Adjust your database type and try if everything works.
-There is a special case implemented in the [SQLSessionHandler](https://godoc.org/github.com/FabianWe/goauth#SQLSessionHandler) (a basic handler used for all kind of SQL based storages). It is called `ForceUIDuint` of type bool. If `true` value stored in the database is forced to be of type `uint64`. This is set to `false` by default, so if you wish to change that behaviour you should change the value. In this case you have to create a `SQLSessionHandler` by hand, set the value to true and then return a new controller. Otherwise the sql drivers will handle the integer types to be `int`. This should be fine, but if you want to force `uint64` you could do so. Just take a look at the code of `NewPostgreSessionController`.
+There is a special case implemented in the [SQLSessionHandler](https://godoc.org/github.com/FabianWe/goauth#SQLSessionHandler) (a basic handler used for all kind of SQL based storages). It is called `ForceUIDuint` of type bool. If `true` value stored in the database is forced to be of type `uint64`. This is set to `false` by default, so if you wish to change that behaviour you should change the value. In this case you have to create a `SQLSessionHandler` by hand, set the value to true and then return a new controller. Otherwise the sql drivers will handle the integer types to be `int`. This should be fine, but if you want to force `uint64` you could do so. Just take a look at the code of `NewPostgresSessionController`.
 ## Changing the Database Name
-The database table that stores the sessions is by default called `"user_sessions"`. You can change this name with the first parameter for `NewPostgreSessionController`. We always used `""` to use the default. Simply change that name and everything should work fine.
+The database table that stores the sessions is by default called `"user_sessions"`. You can change this name with the first parameter for `NewPostgresSessionController`. We always used `""` to use the default. Simply change that name and everything should work fine.
 ### Use a Different Database
 In the example above we've always used postgres, but you could also use MySQL, sqlite (really slow) or an in memory controller (stores keys in a dictionary, not really good and also after you stop your app once it will be destroyed). See [NewMySQLSessionController](https://godoc.org/github.com/FabianWe/goauth#NewMySQLSessionController), [NewSQLite3SessionController](https://godoc.org/github.com/FabianWe/goauth#NewSQLite3SessionController). They work nearly the same as postgres.
 
