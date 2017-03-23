@@ -49,7 +49,7 @@ handler := NewMySQLUserHandler(db, nil)
 ```
 and to use postgres:
 ```go
-db, openErr := sql.Open("postgres", "<YourConnectionInformationY")
+db, openErr := sql.Open("postgres", "<YourConnectionInformation>")
 [...]
 handler := goauth.NewPostgresUserHandler(db, nil)
 ```
