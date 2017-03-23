@@ -4,8 +4,8 @@ Currently MySQL, postgres and sqlite3 are supported. But the use of sqlite3 may 
 Contents:
 
  1. [Short Example](#short-example)
- 2.  [Deleting Invalid Keys](#deleting-invalid-keys)
- 3.  [Details on the Functions](#details-on-the-functions)
+ 2. [Deleting Invalid Keys](#deleting-invalid-keys)
+ 3. [Details on the Functions](#details-on-the-functions)
  4. [The User Identification Type](#the-user-identification-type)
  5. [Changing the Database Name](#changing-the-database-name)
  6. [Further Modifications](#further-modifications) 
