@@ -4,11 +4,12 @@ Currently MySQL, postgres and sqlite3 are supported. But the use of sqlite3 may 
 Contents:
 
  1. [Short Example](#short-example)
- 2. [Deleting Invalid Keys](#deleting-invalid-keys)
- 3. [Details on the Functions](#details-on-the-functions)
+ 2.  [Deleting Invalid Keys](#deleting-invalid-keys)
+ 3.  [Details on the Functions](#details-on-the-functions)
  4. [The User Identification Type](#the-user-identification-type)
  5. [Changing the Database Name](#changing-the-database-name)
  6. [Further Modifications](#further-modifications) 
+ 7. [Workflow](#workflow)
 
 ## Short Example
 Here is a very small example that shows you the basic usage. However, you should continue reading the docs because this is very important stuff.
@@ -143,8 +144,26 @@ Note that we pass a value of type `interface{}` to the sql `Row.Scan` method. So
 There is a special case implemented in the [SQLSessionHandler](https://godoc.org/github.com/FabianWe/goauth#SQLSessionHandler) (a basic handler used for all kind of SQL based storages). It is called `ForceUIDuint` of type bool. If `true` value stored in the database is forced to be of type `uint64`. This is set to `false` by default, so if you wish to change that behaviour you should change the value. In this case you have to create a `SQLSessionHandler` by hand, set the value to true and then return a new controller. Otherwise the sql drivers will handle the integer types to be `int`. This should be fine, but if you want to force `uint64` you could do so. Just take a look at the code of `NewPostgreSessionController`.
 ## Changing the Database Name
 The database table that stores the sessions is by default called `"user_sessions"`. You can change this name with the first parameter for `NewPostgreSessionController`. We always used `""` to use the default. Simply change that name and everything should work fine.
+### Use a Different Database
+In the example above we've always used postgres, but you could also use MySQL, sqlite (really slow) or an in memory controller (stores keys in a dictionary, not really good and also after you stop your app once it will be destroyed). See [NewMySQLSessionController](https://godoc.org/github.com/FabianWe/goauth#NewMySQLSessionController), [NewSQLite3SessionController](https://godoc.org/github.com/FabianWe/goauth#NewSQLite3SessionController). They work nearly the same as postgres.
+
 ## Further Modifications
 You can also change the database scheme or even more stuff. But this is far to much to document here, the above should be fine for 99% of the use cases. If you wish to do so here is a very short explanation. But you should certainly check the code for examples and the documentation for more details
 
  1. [SQLSessionTemplate](https://godoc.org/github.com/FabianWe/goauth#SQLSessionTemplate): Write your own implementation of this interface and you can still use the `SQLSessionHandler`.
  2. There may be some problems with `time.Time` objects in the database, there is a function `TimeFromScanType` that you should look at.
+
+## Workflow
+This is not meant to be a complete documentation of what you should do, but it's a starting point.
+If you create a user, for example if users can create their own accounts, you should issue a new session.
+
+ 1. If you receive a request that requires authentication you can do the following: Call `ValidateSession`. If the information returned by this method is valid consider the user logged in. You may want to write your own Handler that wraps other handlers. If the session is not valid consider the user as not logged in, for example forward the user to a log in page.
+ 2. If you delete a user account or the user deletes his/her account delete all sessions for that account. Use the function `DeleteEntriesForUser(user UserKeyType)`. Also do this if you deactivate an account delete sessions.
+ 3. If a user logs out (via webinterface for example) delete the key connected to this request. Use the function `DeleteKey`.
+ 4. If the user changes his/her password delete all sessions for that user. Also if you have a function to automatically create a new password and send it via email or something.
+ 5.  Note that a single user can have multiple session (for example multiple devices).
+ 6.  Use `CreateAuthSession` if a user logs in via a web interface.
+ 7. Don't forget to clear the storage from time to time.
+ 8. If you think the security of your server was compromised delete all session keys! In SQL for example simply drop the table and restart the application.
+
+This is not an exhaustive list and of course depends on how you manage your users.
