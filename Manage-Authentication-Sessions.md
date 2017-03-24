@@ -94,6 +94,8 @@ cancelFunc()
 We could have used a timeout of course, but this is just an example to show you how you could stop this method.
 
 ## Details on the Functions
+The functions `CreateAuthSession`, `ValidateSession` and `EndSession` all update the MaxAge of the session object but don't call session.Save in case you want to edit it by yourself.
+
 ### CreateAuthSession
 A we've seen before this method returns `data, key, session, err`. Here a the causes that can produce an error:
 
@@ -104,7 +106,7 @@ A we've seen before this method returns `data, key, session, err`. Here a the ca
 This method returns `nil, "", nil, err`  with `err != nil` if something is wrong (probably a `session != nil`, but this should simply be considered as a failure in any case).
 If everything was fine it returns nil as an error.
 
-## ValidateSession
+### ValidateSession
 This function is a bit more complex and you should make sure to understand it. As mentioned above the function returns `data, session, err`. 
 If everything is fine it returns `data` and `session != nil`. You can then consider the user to  be logged in.
 However there a certain errors you could choose to handle differently:
