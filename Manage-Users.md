@@ -27,9 +27,9 @@ if checkErr != nil {
 	log.Fatal("Error checking password: ", checkErr)
 }
 if id == goauth.NoUserID {
-	fmt.Println("Login successfull, user has id", id)
-} else {
 	fmt.Println("Login failed")
+} else {
+	fmt.Println("Login successfull, user has id", id)
 }
 ```
 
@@ -45,7 +45,7 @@ Currently supported are [MySQL](https://github.com/go-sql-driver/mysql), [postgr
 ```go
 db, openErr := sql.Open("mysql", "<YourConnectionInformation>")
 [...]
-handler := NewMySQLUserHandler(db, nil)
+handler := goauth.NewMySQLUserHandler(db, nil)
 ```
 and to use postgres:
 ```go
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS users (
 	UNIQUE(username)
 );
 ```
-If you want to use your own scheme and not this one simply create your own instance of [SQLUserQueries](https://godoc.org/github.com/FabianWe/goauth#SQLUserQueries). You could create your own query type by simply initializing it to for example [MySQLUserQueries](https://godoc.org/github.com/FabianWe/goauth#MySQLUserQueries) and then setting the `InitQuery` to whatever your default is. The sqlite implementation actually does this because all the other operations look the same, so you could look at the code for an example.
+If you want to use your own scheme and not this one simply create your own instance of [SQLUserQueries](https://godoc.org/github.com/FabianWe/goauth#SQLUserQueries). You could create your own query type by simply initializing it to for example [MySQLUserQueries](https://godoc.org/github.com/FabianWe/goauth#MySQLUserQueries) and then setting the `InitQuery` to whatever your desired table is. The sqlite3 implementation actually does this because all the other operations look the same, so you could look at the code for an example.
 
 It's just important that you leave username and password as they are, they're needed later. Also you can't use the `Insert` function any more because this one relies on the default scheme, you have to write your own. If you don't have that or want to use something that is not the username for identification you have to update the Validate function as well. In this case it's maybe the best to understand the existing code.
 
