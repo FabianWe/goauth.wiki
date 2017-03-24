@@ -14,7 +14,7 @@ Contents:
 ## Short Example
 Here is a very small example that shows you the basic usage. However, you should continue reading the docs because this is very important stuff.
 
-First you need an instance of a [SessionController](https://godoc.org/github.com/FabianWe/goauth#SessionController). This type is used to controle the sessions via functions. It requires a *handler* of type [SessionHandler](https://godoc.org/github.com/FabianWe/goauth#SessionHandler) that is used to handle the actual storage (could be anything, something in place or a database storage). There are some function that put the correct handler directly inside a new controller, like [NewPostgresSessionController](https://godoc.org/github.com/FabianWe/goauth#NewPostgresSessionController).
+First you need an instance of a [SessionController](https://godoc.org/github.com/FabianWe/goauth#SessionController). This type is used to controll the sessions via functions. It requires a *handler* of type [SessionHandler](https://godoc.org/github.com/FabianWe/goauth#SessionHandler) that is used to handle the actual storage (could be anything, something in place or a database storage). There are some function that put the correct handler directly inside a new controller, like [NewPostgresSessionController](https://godoc.org/github.com/FabianWe/goauth#NewPostgresSessionController).
 ```go
 db, openErr := sql.Open("postgres", "<YourConnectionInformation>")
 if openErr != nil {
@@ -43,7 +43,7 @@ The required arguments for this method are:
 
 It returns the following values:
 
- 1. `data *SessionKeyData`: This object contains the information that was saved to the storage. It contains: The user, the time the session was created and the time the session becomes invalid.
+ 1. `data *goauth.SessionKeyData`: This object contains the information that was saved to the storage. It contains: The user, the time the session was created and the time the session becomes invalid.
  2. `key string`: The string that was used to identify this auth session. This is a random string of a certain length, the default uses random strings of length 64.
  3. `session *sessions.Session`: The [gorilla session](http://www.gorillatoolkit.org/pkg/sessions#Session) that stores the key.
  4.  `err error`: If an error occurred.
@@ -59,7 +59,7 @@ This method requires the following arguments:
  1. `r *http.Request`The request object of the user.
  2. `store sessions.Store` : The session store from the [gorilla sessions package](http://www.gorillatoolkit.org/pkg/sessions).
 
-It will lookup the session details and return the user information. `data` is again of type `*SessionKeyData` and contains the user that was used for lookup. The session is the session from the store.
+It will lookup the session details and return the user information. `data` is again of type `*goauth.SessionKeyData` and contains the user that was used for lookup. The session is the session from the store.
 
 More details below. It will update the `MaxAge` of the cookie, but again does not call `Save`.
 
@@ -91,7 +91,7 @@ c.DeleteEntriesDaemon(time.Duration(5*time.Second), ctx, true)
 time.Sleep(15 * time.Second)
 cancelFunc()
 ```
-We could have used a timout of course, but this is just an example to show you how you could stop this method.
+We could have used a timeout of course, but this is just an example to show you how you could stop this method.
 
 ## Details on the Functions
 ### CreateAuthSession
