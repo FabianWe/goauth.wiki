@@ -67,7 +67,7 @@ To end a session, i.e. delete it entirely, you can use [EndSession](https://godo
 ```go
 err := c.EndSession(r, store)
 ```
-This will set the cookie `MaxAge` to 0 and also remove the key from the database.
+This will set the cookie `MaxAge` to -1 and also remove the key from the database.
 
 ## Deleting Invalid Keys
 At some point a key becomes invalid, but it remains in the database. So you should periodically delete all invalid keys or your database will contain much useless data. You could write your own cron job and call `DeleteInvalidKeys` for that or simply use [DeleteEntriesDaemon](https://godoc.org/github.com/FabianWe/goauth#SessionController.DeleteEntriesDaemon):
