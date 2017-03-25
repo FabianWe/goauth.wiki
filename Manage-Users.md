@@ -72,11 +72,14 @@ CREATE TABLE IF NOT EXISTS users (
 ```
 If you want to use your own scheme and not this one simply create your own instance of [SQLUserQueries](https://godoc.org/github.com/FabianWe/goauth#SQLUserQueries). You could create your own query type by simply initializing it to for example [MySQLUserQueries](https://godoc.org/github.com/FabianWe/goauth#MySQLUserQueries) and then setting the `InitQuery` to whatever your desired table is. The sqlite3 implementation actually does this because all the other operations look the same, so you could look at the code for an example.
 
-It's just important that you leave username and password as they are, they're needed later. Also you can't use the `Insert` function any more because this one relies on the default scheme, you have to write your own. If you don't have that or want to use something that is not the username for identification you have to update the Validate function as well. In this case it's maybe the best to understand the existing code.
+It's just important that you leave username and password as they are, they're needed later. Also you can't use the `Insert` or `UpdatePassword` functions any more because they rely on the default scheme, you have to write your own versions. If you don't have that or want to use something that is not the username for identification you have to update the Validate function as well. In this case it's maybe the best to understand the existing code.
 
 If you follow this approach you have to call [NewSQLUserHandler](https://godoc.org/github.com/FabianWe/goauth#NewSQLUserHandler) with your new `MySQLQueries` instance. 
 
 The default implementation will create a new user with `is_active` set to `true` and `last_login` to the current time, even if he/she didn't login yet. Store time values always in UTC and then convert it to the user timezone if required, you can simply use [CurrentTime](https://godoc.org/github.com/FabianWe/goauth#CurrentTime) for the current time in UTC.
+
+## Update a User Password
+To update the password for a given username use `UpdatePassword(username string, plainPW []byte)`. This method will not return an error if the username was not found in the database!
 
 ## Password Encryption
 The second argument we used in our short example to create a new handler was `nil`. This implies that we want to use the default password encryption which is [bcrypt](https://godoc.org/golang.org/x/crypto/bcrypt) with a cost factor of 13. You could also use your own encryption algorithm (though bcrypt should be very good). Just implement your own [PasswordHandler](https://godoc.org/github.com/FabianWe/goauth#PasswordHandler). You can also use bcrypt with a different cost factor, just create one with [NewBcryptHandler](https://godoc.org/github.com/FabianWe/goauth#NewBcryptHandler). The bcrypt function supports cost values between 4 and 31. The higher the better, but note that the computation time increases very much. 13 should be good.
