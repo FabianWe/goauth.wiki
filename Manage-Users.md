@@ -80,3 +80,18 @@ The default implementation will create a new user with `is_active` set to `true`
 
 ## Password Encryption
 The second argument we used in our short example to create a new handler was `nil`. This implies that we want to use the default password encryption which is [bcrypt](https://godoc.org/golang.org/x/crypto/bcrypt) with a cost factor of 13. You could also use your own encryption algorithm (though bcrypt should be very good). Just implement your own [PasswordHandler](https://godoc.org/github.com/FabianWe/goauth#PasswordHandler). You can also use bcrypt with a different cost factor, just create one with [NewBcryptHandler](https://godoc.org/github.com/FabianWe/goauth#NewBcryptHandler). The bcrypt function supports cost values between 4 and 31. The higher the better, but note that the computation time increases very much. 13 should be good.
+
+## Using scrypt
+There is also an implementation of `PasswordHandler` that uses scrypt: [ScryptHandler](https://godoc.org/github.com/FabianWe/goauth#ScryptHandler). It is implemented with [elithrar/simple-scrypt](https://github.com/elithrar/simple-scrypt) that itself uses [scrypt](https://godoc.org/golang.org/x/crypto/scrypt). To create it with default parameters simply use 
+```go
+pwHandler := goauth.NewScryptHandler(nil)
+```
+Note that this will not use the default parameters from `simple-scrypt` but something more secure. You could of course also use the default ones from there with
+```go
+pwHandler := goauth.NewScryptHandler(&scrypt.DefaultParams)
+```
+Or you can create your own [Parameters](https://godoc.org/github.com/elithrar/simple-scrypt#Params) instance. The defaults we use here are:
+```go
+scrypt.Params{N: 32768, R: 8, P: 2, SaltLen: 16, DKLen: 32}
+```
+This is more RAM and time expensive than the other defaults.
