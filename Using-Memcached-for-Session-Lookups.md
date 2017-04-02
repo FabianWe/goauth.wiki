@@ -13,7 +13,7 @@ controller := goauth.NewSessionController(memcachedHandler)
 ```
 
 ## How it Works / Settings
-You canconfigure the memcached client via [bradfitz/gomemcache](https://github.com/bradfitz/gomemcache).
+You can configure the memcached client via [bradfitz/gomemcache](https://github.com/bradfitz/gomemcache).
 A key `k` gets stored as `"skey<SOME-RANDOM-INT>:k"` in memcached. Note that the max length for keys in memcached is 250, so don't set the session key length to something too big. The data associated with the key is stored as a json string.
 
 An important note: The user information is of type `interface{}` s.t. you can use whatever type you want. When storing the user information the user key is transformed to a string with the `String()` method. You want to make sure that when retrieving the data your key gets transformed to the correct data type. The default implementation assumes that the key type is `uint64`. If you want to changed that you must change the `ConvertUser` method of your `MemcachedSessionHandler`!
