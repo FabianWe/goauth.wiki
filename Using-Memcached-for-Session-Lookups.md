@@ -1,4 +1,6 @@
 # Using Memcached for Session Lookups
+New in version v0.2
+
 When dealing with sessions we have the problem that we will do the same lookup again and again (user clicking on a link, reloading certain information...). Querying the database every time can be very expensive. So there is a [memcached](https://memcached.org/) handler to cache keys in memory. This handler wraps another handler. When looking up a key we first check memcache, if the lookup fails we query the *real* handler (like the database). goauth uses [bradfitz/gomemcache](https://github.com/bradfitz/gomemcache) to connect to memcached.
 ## Quickstart Example
 ```go
