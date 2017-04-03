@@ -1,5 +1,5 @@
 The goauth package you connectors to databases to store user sessions and invalidate them after a fixed amount of time. The implementation provides a default database scheme that you can alter and methods to directly communicate with [gorilla sessions](http://www.gorillatoolkit.org/pkg/sessions).
-Currently MySQL, postgres and sqlite3 are supported. But the use of sqlite3 may seem tempting, but it is really slow with storing unique key strings.
+Currently MySQL, postgres, sqlite3, redis and a memcached wrapper are supported. But the use of sqlite3 may seem tempting, but it is really slow with storing unique key strings.
 
 Contents:
 
@@ -144,6 +144,7 @@ As mentioned before user is identified by a unique key of type [UserKeyType](htt
 The third argument we passed to `NewPostgresSessionController` and it stand for `userIDType`. By passing the empty string we want to use a default value, which in the case of postgres is `BIGINT NOT NULL`. If you want to use something else use whatever type you want to use.
 Note that we pass a value of type `interface{}` to the sql `Row.Scan` method. So you have to take care that the value we finally store in a `SessionKeyData` can be converted to a passing go type. Also we simply pass the `interface{}` directly to the sql `INSERT`.  So the best thing to do: Adjust your database type and try if everything works.
 There is a special case implemented in the [SQLSessionHandler](https://godoc.org/github.com/FabianWe/goauth#SQLSessionHandler) (a basic handler used for all kind of SQL based storages). It is called `ForceUIDuint` of type bool. If `true` value stored in the database is forced to be of type `uint64`. This is set to `false` by default, so if you wish to change that behaviour you should change the value. In this case you have to create a `SQLSessionHandler` by hand, set the value to true and then return a new controller. Otherwise the sql drivers will handle the integer types to be `int`. This should be fine, but if you want to force `uint64` you could do so. Just take a look at the code of `NewPostgresSessionController`.
+
 ## Changing the Database Name
 The database table that stores the sessions is by default called `"user_sessions"`. You can change this name with the first parameter for `NewPostgresSessionController`. We always used `""` to use the default. Simply change that name and everything should work fine.
 ### Use a Different Database
