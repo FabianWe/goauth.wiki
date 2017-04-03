@@ -5,11 +5,12 @@ Contents:
 
  1. [Short Example](#short-example)
  2. [Deleting Invalid Keys](#deleting-invalid-keys)
- 3. [Details on the Functions](#details-on-the-functions)
- 4. [The User Identification Type](#the-user-identification-type)
- 5. [Changing the Database Name](#changing-the-database-name)
+ 3. [Supported Storages](#supported-storages)
+ 4. [Details on the Functions](#details-on-the-functions)
+ 5. [The User Identification Type](#the-user-identification-type)
+ 6. [Changing the Database Name](#changing-the-database-name)
  6. [Further Modifications](#further-modifications) 
- 7. [Workflow](#workflow)
+ 8. [Workflow](#workflow)
 
 ## Short Example
 Here is a very small example that shows you the basic usage. However, you should continue reading the docs because this is very important stuff.
@@ -68,6 +69,13 @@ To end a session, i.e. delete it entirely, you can use [EndSession](https://godo
 err := c.EndSession(r, store)
 ```
 This will set the cookie `MaxAge` to -1 and also remove the key from the database.
+
+## Supported Storages
+* MySQL via [NewMySQLSessionController](https://godoc.org/github.com/FabianWe/goauth#NewMySQLSessionController)
+* postgres via [NewPostgresSessionController](https://godoc.org/github.com/FabianWe/goauth#NewPostgresSessionController)
+* sqlite3 via [NewSQLite3SessionController](https://godoc.org/github.com/FabianWe/goauth#NewSQLite3SessionController)
+* redis via [NewRedisSessionHandler](https://godoc.org/github.com/FabianWe/goauth#NewRedisSessionHandler) (then create a controller from the handler)
+* memcached via [NewMemcachedSessionHandler](https://godoc.org/github.com/FabianWe/goauth#NewMemcachedSessionHandler): Wrap another handler and then create a controller-
 
 ## Deleting Invalid Keys
 At some point a key becomes invalid, but it remains in the database. So you should periodically delete all invalid keys or your database will contain much useless data. You could write your own cron job and call `DeleteInvalidKeys` for that or simply use [DeleteEntriesDaemon](https://godoc.org/github.com/FabianWe/goauth#SessionController.DeleteEntriesDaemon):
