@@ -32,3 +32,7 @@ client := redis.NewClient(&redis.Options{
 })
 h := goauth.NewRedisUserHandler(client, nil)
 ```
+
+Read the docs:
+* [RedisSessionHandler](https://godoc.org/github.com/FabianWe/goauth#RedisSessionHandler)
+* [RedisUserHandler](https://godoc.org/github.com/FabianWe/goauth#RedisUserHandler)
