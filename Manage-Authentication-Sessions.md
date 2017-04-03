@@ -4,8 +4,8 @@ Currently MySQL, postgres, sqlite3, redis and a memcached wrapper are supported.
 Contents:
 
  1. [Short Example](#short-example)
- 2. [Deleting Invalid Keys](#deleting-invalid-keys)
- 3. [Supported Storages](#supported-storages)
+ 2. [Supported Storages](#supported-storages)
+ 3. [Deleting Invalid Keys](#deleting-invalid-keys)
  4. [Details on the Functions](#details-on-the-functions)
  5. [The User Identification Type](#the-user-identification-type)
  6. [Changing the Database Name](#changing-the-database-name)
