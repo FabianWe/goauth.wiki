@@ -75,7 +75,7 @@ This will set the cookie `MaxAge` to -1 and also remove the key from the databas
 * postgres via [NewPostgresSessionController](https://godoc.org/github.com/FabianWe/goauth#NewPostgresSessionController)
 * sqlite3 via [NewSQLite3SessionController](https://godoc.org/github.com/FabianWe/goauth#NewSQLite3SessionController)
 * redis via [NewRedisSessionHandler](https://godoc.org/github.com/FabianWe/goauth#NewRedisSessionHandler) (then create a controller from the handler)
-* memcached via [NewMemcachedSessionHandler](https://godoc.org/github.com/FabianWe/goauth#NewMemcachedSessionHandler): Wrap another handler and then create a controller-
+* memcached via [NewMemcachedSessionHandler](https://godoc.org/github.com/FabianWe/goauth#NewMemcachedSessionHandler): Wrap another handler and then create a controller.
 
 ## Deleting Invalid Keys
 At some point a key becomes invalid, but it remains in the database. So you should periodically delete all invalid keys or your database will contain much useless data. You could write your own cron job and call `DeleteInvalidKeys` for that or simply use [DeleteEntriesDaemon](https://godoc.org/github.com/FabianWe/goauth#SessionController.DeleteEntriesDaemon):
