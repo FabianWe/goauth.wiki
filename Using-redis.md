@@ -17,4 +17,5 @@ controller := goauth.NewSessionController(redisHandler)
 ```
 Then use it as you're used to. You should read the doc first however.
 
+When you're using redis you don't need take care to delete invalid keys, redis will do this for you already.
 If you use a different type than `uint64` as your key type for users you should define a different `ConvertUser` function.
