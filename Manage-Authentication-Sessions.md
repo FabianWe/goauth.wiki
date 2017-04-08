@@ -135,6 +135,13 @@ A small summary:
 	 3. `err == ErrKeyNotFound` auth information was provided, but the key was not found, so either someone tried a random key or the session of the user simply expired and was therefore deleted from storage.
 	 4. `err == ErrInvalidKey` the key was still found in the database but is not valid any more, so probably the user hast to login again.
 
+### GetSession and GetKey
+The function [GetSession](https://godoc.org/github.com/FabianWe/goauth#SessionController.GetSession) can be used to receive the auth session given the store and the request.
+
+[GetKey](https://godoc.org/github.com/FabianWe/goauth#SessionController.GetKey) can be used to get the key out of the session.
+
+Both functions are new in version v0.3
+
 ## auth-sessions
 goauth creates a new gorilla session to store the auth information. This defaults to `"user-auth"`, so you should never create a session with that name somewhere else! You can change this default name by setting the `SessionName` on your controller:
 ```go
