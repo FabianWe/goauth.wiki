@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS users (
 ```
 If you want to use your own scheme and not this one simply create your own instance of [SQLUserQueries](https://godoc.org/github.com/FabianWe/goauth#SQLUserQueries). You could create your own query type by simply initializing it to for example [MySQLUserQueries](https://godoc.org/github.com/FabianWe/goauth#MySQLUserQueries) and then setting the `InitQuery` to whatever your desired table is. The sqlite3 implementation actually does this because all the other operations look the same, so you could look at the code for an example.
 
-It's just important that you leave username and password as they are, they're needed later. Also you can't use the `Insert` or `UpdatePassword` functions any more because they rely on the default scheme, you have to write your own versions. If you don't have that or want to use something that is not the username for identification you have to update the Validate function as well. In this case it's maybe the best to understand the existing code.
+It's just important that you leave username and password as they are, they're needed later. Also you can't use the `Insert` function any more because it relies on the default scheme, you have to write your own version. If you don't have that or want to use something that is not the username for identification you have to update the `Validate` and `UpdatePassword` functions as well. In this case it's maybe the best to understand the existing code.
 
 If you follow this approach you have to call [NewSQLUserHandler](https://godoc.org/github.com/FabianWe/goauth#NewSQLUserHandler) with your new `MySQLQueries` instance. 
 
