@@ -81,6 +81,16 @@ The default implementation will create a new user with `is_active` set to `true`
 ## Update a User Password
 To update the password for a given username use `UpdatePassword(username string, plainPW []byte)`. This method will not return an error if the username was not found in the database!
 
+## Get Information About a User and Delete a User
+The function `ListUsers` can be used to list all users and return the ids and usernames. It relies on a fraction of the default scheme: The field id (some uint) and username (string) must be present.
+Added in version v0.3
+
+The function `GetUserName` can be used to get the username for a given id. It relies again on id and username as in the default scheme. Note that this method is very slow in redis: redis stores the usernames, not the ids for fast lookups. So if you use redis and need to run this function in a loop you should consider writing some redis code on your own or to use the username directly instead of the id.
+Added in version v0.3
+
+The function `DeleteUser` deletes a user with the given username. If the user didn't exist no error is returned.
+Added in version v0.3
+
 ## Password Encryption
 The second argument we used in our short example to create a new handler was `nil`. This implies that we want to use the default password encryption which is [bcrypt](https://godoc.org/golang.org/x/crypto/bcrypt) with a cost factor of 13. You could also use your own encryption algorithm (though bcrypt should be very good). Just implement your own [PasswordHandler](https://godoc.org/github.com/FabianWe/goauth#PasswordHandler). You can also use bcrypt with a different cost factor, just create one with [NewBcryptHandler](https://godoc.org/github.com/FabianWe/goauth#NewBcryptHandler). The bcrypt function supports cost values between 4 and 31. The higher the better, but note that the computation time increases very much. 13 should be good.
 
